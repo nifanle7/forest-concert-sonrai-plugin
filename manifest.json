@@ -1,0 +1,49 @@
+{
+  "id": "official.squirrel-singer",
+  "name": "松鼠歌手",
+  "description": "3D 小松鼠拿着话筒唱歌",
+  "version": "0.1.0",
+  "author": "Sonrai",
+  "license": "MIT",
+  "sdk": "^1.0.0",
+  "engine": {
+    "webgl": "none"
+  },
+  "capabilities": [
+    "assets",
+    "raf",
+    "audio-analysis",
+    "storage",
+    "lyrics"
+  ],
+  "slots": [
+    "stage",
+    "overlay"
+  ],
+  "media": "music",
+  "icon": "sparkle",
+  "entry": "entry.js",
+  "style": "style.css",
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "sensitivity": {
+        "type": "number",
+        "title": "音量灵敏度",
+        "default": 1,
+        "minimum": 0.2,
+        "maximum": 3,
+        "step": 0.1
+      },
+      "showInfo": {
+        "type": "boolean",
+        "title": "显示歌名与歌手",
+        "default": true
+      }
+    }
+  },
+  "defaults": {
+    "sensitivity": 1,
+    "showInfo": true
+  }
+}

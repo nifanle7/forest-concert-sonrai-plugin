@@ -1,0 +1,14 @@
+{
+  "name": "sonrai-plugin-template",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "validate": "node scripts/validate.mjs",
+    "package": "node scripts/package.mjs dist",
+    "release:local": "npm run build && npm run validate && npm run package"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
