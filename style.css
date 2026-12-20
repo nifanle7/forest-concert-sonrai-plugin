@@ -1,4 +1,4 @@
-/* 松鼠歌手 · 森林星光演唱会 样式。
+/* 森林音乐会 · 森林星光演唱会 样式。
    由 loader 自动注入。配色过渡、布局过渡、歌词逐字高亮均在此实现。 */
 
 .plugin-stage-host { display: flex; align-items: stretch; justify-content: center; }
