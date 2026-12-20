@@ -1,13 +1,13 @@
 {
-  "id": "official.squirrel-singer",
-  "name": "松鼠歌手",
-  "description": "3D 小松鼠拿着话筒唱歌",
-  "version": "0.1.0",
+  "id": "official.forest-concert",
+  "name": "森林音乐会",
+  "description": "森林主题音乐可视化舞台 · 松鼠歌手与萤火虫之夜",
+  "version": "3.0.0",
   "author": "Sonrai",
   "license": "MIT",
   "sdk": "^1.0.0",
   "engine": {
-    "webgl": "none"
+    "webgl": "webgl"
   },
   "capabilities": [
     "assets",
@@ -22,7 +22,7 @@
   ],
   "media": "music",
   "icon": "sparkle",
-  "entry": "entry.js",
+  "entry": "entry.js?v=3.0.0",
   "style": "style.css",
   "configSchema": {
     "type": "object",
@@ -39,11 +39,60 @@
         "type": "boolean",
         "title": "显示歌名与歌手",
         "default": true
+      },
+      "spectrum": {
+        "type": "boolean",
+        "title": "显示频谱与粒子",
+        "default": true
+      },
+      "particles": {
+        "type": "number",
+        "title": "粒子密度",
+        "default": 1,
+        "minimum": 0,
+        "maximum": 2,
+        "step": 0.5
+      },
+      "carHQ": {
+        "type": "boolean",
+        "title": "车机高画质",
+        "default": true
+      },
+      "leadAnimal": {
+        "type": "string",
+        "title": "主角动物",
+        "default": "松鼠",
+        "enum": [
+          "松鼠",
+          "萤火虫"
+        ]
+      },
+      "moodDetect": {
+        "type": "boolean",
+        "title": "启用歌曲情绪识别",
+        "default": true
+      },
+      "melancholyMode": {
+        "type": "boolean",
+        "title": "忧伤歌曲收敛表情",
+        "default": true
+      },
+      "ambientMode": {
+        "type": "boolean",
+        "title": "纯音乐切换萤火虫之夜",
+        "default": true
       }
     }
   },
   "defaults": {
     "sensitivity": 1,
-    "showInfo": true
+    "showInfo": true,
+    "spectrum": true,
+    "particles": 1,
+    "carHQ": true,
+    "leadAnimal": "松鼠",
+    "moodDetect": true,
+    "melancholyMode": true,
+    "ambientMode": true
   }
 }

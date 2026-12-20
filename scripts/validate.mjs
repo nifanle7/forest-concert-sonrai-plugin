@@ -39,11 +39,13 @@ req(ALLOWED_MEDIA.has(m.media || 'both'), `media 非法：${JSON.stringify(m.med
 req(typeof (m.icon || '') === 'string' && m.icon !== '', 'icon 必填（内置图标名，如 sparkle/disc）')
 // 包内资源检查（相对 manifest 所在目录）
 const dir = path.dirname(path.resolve(file))
-const entry = m.entry || 'entry.js'
+const entry = (m.entry || 'entry.js').split('?')[0] // 去掉缓存用的查询串
 // 仓库形态：源码 src/entry.ts，编译产物 dist/entry.js；兼容已打包目录（根目录直接有 entry.js）。
 const entryOK = fs.existsSync(path.join(dir, 'dist', entry)) ||
   fs.existsSync(path.join(dir, entry)) ||
-  fs.existsSync(path.join(dir, 'src', entry.replace(/\.js$/, '.ts')))
+  fs.existsSync(path.join(dir, 'dist', 'entry.js')) ||
+  fs.existsSync(path.join(dir, 'src', entry.replace(/\.js$/, '.ts'))) ||
+  fs.existsSync(path.join(dir, 'src', 'entry.ts'))
 req(entryOK, `缺少入口文件（dist/${entry} 或 src/entry.ts）`)
 if (m.style) req(fs.existsSync(path.join(dir, m.style)), `缺少样式文件 ${m.style}`)
 

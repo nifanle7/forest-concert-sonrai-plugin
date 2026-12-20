@@ -12,7 +12,9 @@ const outDir = process.argv[2] || 'dist'
 fs.mkdirSync(outDir, { recursive: true })
 const root = process.cwd()
 const m = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'))
-const entryName = m.entry || 'entry.js'
+// manifest.entry 可带查询串（如 entry.js?v=2.0.3）绕过浏览器缓存，
+// 但 zip 内必须是服务端认得的真实文件名 entry.js（hasEntry 只认 entry.js / index.html）。
+const entryName = (m.entry || 'entry.js').split('?')[0]
 const entrySrc = path.join(root, 'dist', entryName)
 if (!fs.existsSync(entrySrc)) {
   console.error(`✗ 找不到编译产物 dist/${entryName}，请先运行 npm run build`)
@@ -33,6 +35,7 @@ if (fs.existsSync(assetsDir) && fs.statSync(assetsDir).isDirectory()) {
     if (fs.statSync(p).isFile()) files.push({ name: 'assets/' + a.split(path.sep).join('/'), data: fs.readFileSync(p) })
   }
 }
+// assets/ 内含 GLB 与 three.js（已压缩的 WebP / minified JS），整体 store 模式即可。
 const zip = makeZip(files)
 const out = path.join(outDir, `${m.id}-${m.version}.zip`)
 fs.writeFileSync(out, zip)

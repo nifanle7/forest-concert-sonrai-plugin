@@ -1,5 +1,5 @@
 {
-  "name": "sonrai-plugin-template",
+  "name": "forest-concert-sonrai-plugin",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,6 +9,7 @@
     "release:local": "npm run build && npm run validate && npm run package"
   },
   "devDependencies": {
+    "three": "^0.187.0",
     "typescript": "5.9.3"
   }
 }

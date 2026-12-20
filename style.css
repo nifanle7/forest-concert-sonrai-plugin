@@ -1,47 +1,138 @@
-/* 松鼠歌手插件样式（official.squirrel-singer）。
-   从宿主 app.css 剥离，插件规范化后由 loader 自动注入。 */
+/* 松鼠歌手 · 森林星光演唱会 样式。
+   由 loader 自动注入。配色过渡、布局过渡、歌词逐字高亮均在此实现。 */
+
 .plugin-stage-host { display: flex; align-items: stretch; justify-content: center; }
 
-/* 松鼠 + 信息 = 一列（居中）；歌词卡片 = 另一列，仅「歌词」视图显示 */
+/* 场景色板：主题 token + 状态插值变量（--sq-lyrics/--sq-bar/--sq-energy 由 JS 每帧写入）。 */
+.fls-style-official\.forest-concert {
+  --sq-gold: #ffbf6a;
+  --sq-amber: #ff9a52;
+  --sq-night: #140e16;
+  --sq-soft: #2a1b1c;
+  /* 局部重映射：让宿主按钮/歌词/图标与松鼠主题同色 */
+  --accent: var(--sq-gold);
+  --accent-2: var(--sq-amber);
+  /* 全屏统一暖色氛围底：让舞台、歌词区、底部栏共享同一色调，消除三区割裂。
+     光晕中心偏左（松鼠所在位置），与 canvas 舞台光晕方向一致。 */
+  background:
+    radial-gradient(70% 55% at 28% 36%, color-mix(in srgb, var(--sq-gold) 16%, transparent) 0%, transparent 70%),
+    radial-gradient(90% 70% at 50% 20%, color-mix(in srgb, var(--sq-amber) 8%, transparent) 0%, transparent 75%),
+    var(--bg-0);
+}
+/* 纯音乐（萤火虫之夜）：舞台外颜色随情绪微调——更深的夜蓝、光晕居中铺满，
+   去掉偏左的舞台聚光，让氛围底与满屏萤火虫融为一体。 */
+.fls-style-official\.forest-concert[data-sq-ambient='1'] {
+  background:
+    radial-gradient(85% 75% at 50% 42%, color-mix(in srgb, var(--sq-gold) 7%, transparent) 0%, transparent 78%),
+    radial-gradient(120% 90% at 50% 10%, color-mix(in srgb, #1a2a3a 22%, transparent) 0%, transparent 80%),
+    #0b1018;
+}
+/* 底部播放区与舞台区颜色融合：暖色渐层自然过渡到舞台，而非独立的深色块。 */
+.fls-style-official\.forest-concert .fls-bottom {
+  background: linear-gradient(0deg,
+    color-mix(in srgb, var(--sq-gold) 5%, transparent) 0%,
+    transparent 100%);
+  transition: background .4s ease;
+}
+/* 底部栏顶部一条极淡的暖色分界，柔化舞台→播放区的衔接 */
+.fls-style-official\.forest-concert .fls-bottom::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sq-gold) 22%, transparent), transparent);
+}
+.fls-style-official\.forest-concert .fbtn,
+.fls-style-official\.forest-concert .pbtn,
+.fls-style-official\.forest-concert .fls-rate { color: var(--text-1); transition: color .3s ease, background .3s ease, border-color .3s ease; }
+.fls-style-official\.forest-concert .fbtn:hover,
+.fls-style-official\.forest-concert .pbtn:hover { background: color-mix(in srgb, var(--sq-gold) 16%, var(--bg-1)); }
+.fls-style-official\.forest-concert .fbtn.main { color: var(--bg-0); }
+.fls-style-official\.forest-concert .pbtn.is-active,
+.fls-style-official\.forest-concert .pbtn.on { color: var(--sq-gold); background: color-mix(in srgb, var(--sq-gold) 18%, var(--bg-1)); }
+.fls-style-official\.forest-concert .fls-tab.is-active { color: var(--on-accent, #fff); }
+.fls-style-official\.forest-concert .volume-wrap input[type=range] { accent-color: var(--sq-gold); }
+.fls-style-official\.forest-concert .fls-seek .rail > i { background: var(--sq-gold); }
+
 .srp-squirrel { width: 100%; height: 100%; display: grid;
   grid-template-columns: minmax(0, 1fr); align-items: stretch; justify-items: center;
-  --srp-glow: 0.3; }
-.srp-squirrel[data-view='lyrics'] { grid-template-columns: minmax(0, 1fr) minmax(260px, 34%);
-  column-gap: clamp(16px, 3vw, 48px); padding: 0 clamp(8px, 2vw, 32px); }
+  --srp-glow: 0.3;
+  /* 所有颜色相关属性统一过渡，状态切换时渐变而非硬切 */
+  transition: background .4s var(--dur, .3s) ease; }
+.srp-squirrel[data-view='lyrics'] { grid-template-columns: minmax(0, 1fr) minmax(300px, 40%);
+  column-gap: clamp(12px, 2vw, 32px); padding: 0 clamp(8px, 2vw, 24px); }
 
 .srp-main { width: 100%; height: 100%; min-width: 0; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: clamp(6px, 1.6vh, 18px); overflow: hidden; }
-.srp-squirrel-canvas { display: block; flex: 1 1 auto; min-height: 0; width: 100%;
-  filter: drop-shadow(0 12px 30px rgba(0,0,0,.35)) drop-shadow(0 0 calc(28px * var(--srp-glow)) rgba(255,180,100,.35)); }
-.srp-squirrel-info { flex: none; text-align: center; padding: 0 16px; max-width: 640px; }
+  align-items: center; justify-content: center; gap: clamp(6px, 1.6vh, 18px); overflow: hidden;
+  /* 歌词视图：松鼠平滑侧移（参考圣诞树插件），避免瞬间重排 */
+  transform: translateX(calc(var(--sq-lyrics, 0) * -9%));
+  transition: transform .45s cubic-bezier(.22,.61,.36,1); }
+.srp-canvas-wrap { position: relative; flex: 1 1 auto; min-height: 0; width: 100%;
+  filter: drop-shadow(0 12px 30px rgba(0,0,0,.35)); }
+.srp-webgl-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.srp-stage-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.srp-fallback { position: absolute; inset: 0; display: grid; place-items: center;
+  color: var(--text-3); font-size: 14px; text-align: center; padding: 20px; }
+
+.srp-squirrel-info { flex: none; text-align: center; padding: 0 16px; max-width: 640px;
+  /* 底部栏隐藏（影院态）时信息区平滑下移一点，填充腾出的空间 */
+  transform: translateY(calc(var(--sq-bar, 1) * 0px));
+  transition: color .4s ease, opacity .4s ease; }
 .srp-squirrel-title { font-size: clamp(20px, 3.2vw, 34px); font-weight: 800; line-height: 1.2;
   color: var(--text-1); text-shadow: 0 2px 20px rgba(0,0,0,.5);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.srp-squirrel-artist { margin-top: 4px; font-size: clamp(13px, 1.8vw, 17px); color: var(--accent-2); font-weight: 600; }
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: color .4s ease; }
+.srp-squirrel-artist { margin-top: 4px; font-size: clamp(13px, 1.8vw, 17px);
+  color: color-mix(in srgb, var(--sq-gold) 72%, var(--text-2)); font-weight: 600;
+  transition: color .4s ease; }
 
-/* 同步歌词卡片：有底色、圆角、内阴影，与舞台区分清楚 */
+/* 同步歌词区：本地暖色柔光，叠在全屏氛围底之上，与舞台共享色调、无硬边卡片感。 */
 .srp-lyrics-panel { display: none; align-self: stretch; min-height: 0; flex-direction: column;
   margin: clamp(4px, 2vh, 24px) 0; padding: 18px 8px 18px 18px;
-  background: color-mix(in srgb, var(--bg-1) 88%, var(--accent) 6%);
-  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--bg-3));
-  border-radius: var(--r-lg); box-shadow: var(--shadow-md); }
-.srp-squirrel[data-view='lyrics'] .srp-lyrics-panel { display: flex; }
-.srp-lyrics-head { flex: none; font-size: 11px; letter-spacing: .12em; color: var(--accent-2);
-  text-transform: uppercase; margin: 0 0 12px 6px; font-weight: 700; }
+  background: transparent; /* 完全透明：色调由全屏氛围底提供，歌词区不画任何色块 */
+  border: 0; border-radius: 0;
+  opacity: 0; transform: translateX(12px);
+  transition: opacity .4s ease, transform .45s cubic-bezier(.22,.61,.36,1), background .4s ease; }
+.srp-squirrel[data-view='lyrics'] .srp-lyrics-panel { display: flex; opacity: 1; transform: translateX(0); }
+.srp-lyrics-head { flex: none; font-size: 11px; letter-spacing: .12em;
+  color: color-mix(in srgb, var(--sq-gold) 80%, var(--text-2));
+  text-transform: uppercase; margin: 0 0 12px 6px; font-weight: 700;
+  transition: color .4s ease; }
 .srp-lyrics-lines { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none;
   mask-image: linear-gradient(transparent, #000 10%, #000 88%, transparent); }
 .srp-lyrics-lines::-webkit-scrollbar { display: none; }
-.srp-lyric-line { margin: 11px 8px; font-size: clamp(14px, 1.4vw, 18px); line-height: 1.5;
-  color: var(--text-3); transition: color .25s, transform .25s, font-size .25s; }
-.srp-lyric-line.past { color: var(--text-3); opacity: .45; }
-.srp-lyric-line.cur { color: var(--accent-2); font-weight: 800; font-size: clamp(17px, 1.8vw, 22px);
-  transform: translateX(3px); text-shadow: 0 2px 16px color-mix(in srgb, var(--accent) 40%, transparent); }
+.srp-lyric-line { margin: 13px 8px; font-size: clamp(14px, 1.4vw, 18px); line-height: 1.5;
+  color: var(--text-3); transform-origin: left center;
+  transition: color .3s ease, transform .35s cubic-bezier(.22,.61,.36,1), opacity .3s ease; }
+/* 唱过的歌词：不再高亮，统一弱化 */
+.srp-lyric-line.past { color: var(--text-3); opacity: .38; }
+/* 当前行：高亮 + 放大（用 transform 不影响布局宽度，避免抖动） */
+.srp-lyric-line.cur { color: var(--text-1); font-weight: 700;
+  transform: scale(1.16); opacity: 1;
+  text-shadow: 0 0 20px color-mix(in srgb, var(--sq-gold) 50%, transparent); }
+.srp-ly-char { transition: color .18s ease, text-shadow .18s ease; }
+.srp-ly-char.lit { color: var(--sq-gold); text-shadow: 0 0 14px color-mix(in srgb, var(--sq-gold) 70%, transparent); }
+/* 唱过行的逐字高亮清除 */
+.srp-lyric-line.past .srp-ly-char.lit { color: var(--text-3); text-shadow: none; }
 .srp-lyric-empty, .srp-lyric-plain { margin: 20px 8px; color: var(--text-3); font-size: 14px; line-height: 1.6; }
-.fls-style-official\.squirrel-singer { background: radial-gradient(120% 90% at 50% 30%,
-  color-mix(in srgb, #ffb35c 22%, var(--bg-1)) 0%, var(--bg-0) 62%); }
+
+/* 情绪模式：忧伤偏冷蓝紫、纯音乐偏柔和，整体色调/文字色随时间平滑过渡 */
+.srp-squirrel[data-mood='melancholy'] {
+  --sq-gold: #93a8d8;
+  --sq-amber: #7d8fc4;
+}
+.srp-squirrel[data-mood='ambient'] {
+  --sq-gold: #d8c39a;
+  --sq-amber: #c9b08c;
+}
+.srp-squirrel { transition: --sq-gold .8s ease, --sq-amber .8s ease; }
+
+/* 车机：保持大触控与完整效果，不降级视觉 */
+.srp-squirrel[data-car='1'] .srp-squirrel-title { font-size: clamp(22px, 2.6vw, 36px); }
 @media (max-width: 900px) {
   .srp-squirrel[data-view='lyrics'] { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
-  .srp-squirrel[data-view='lyrics'] .srp-lyrics-panel { max-height: 30vh; margin: 0 0 8px; padding: 12px 8px 12px 14px; }
+  /* 移动端：歌词区压到 22vh，只显示当前行附近，给舞台留更多空间 */
+  .srp-squirrel[data-view='lyrics'] .srp-lyrics-panel { max-height: 22vh; margin: 0 0 6px; padding: 10px 8px 8px 14px; }
+  .srp-lyric-line { margin: 9px 8px; }
+  .srp-lyric-line.cur { transform: scale(1.12); }
+  .srp-main { transform: translateX(0); }
 }
 @media (max-width: 640px) {
   .srp-squirrel-title { font-size: clamp(18px, 6vw, 26px); }
