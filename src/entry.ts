@@ -12,7 +12,7 @@ export const manifest: PluginManifest = {
   id: 'official.forest-concert',
   name: '森林音乐会',
   description: '3D 小松鼠的森林星光演唱会 · 音乐可视化舞台',
-  version: '3.1.0',
+  version: '3.2.0',
   author: 'Sonrai',
   license: 'MIT',
   sdk: '^1.0.0',
@@ -270,7 +270,7 @@ export const create: PluginFactory = (ctx) => new SquirrelController(ctx)
 
 let threePromise: Promise<ThreeLike> | null = null
 function loadThree(base: string): Promise<ThreeLike> {
-  if (!threePromise) threePromise = import(/* @vite-ignore */ base + 'assets/three.bundle.js?v=3.1.0') as unknown as Promise<ThreeLike>
+  if (!threePromise) threePromise = import(/* @vite-ignore */ base + 'assets/three.bundle.js?v=3.2.0') as unknown as Promise<ThreeLike>
   return threePromise
 }
 
@@ -324,6 +324,10 @@ class SquirrelController implements PluginController {
   private fireflies = new FireflyField()
   private ambientBlend = 0          // 萤火虫模式淡入权重（0=lively/melancholy, 1=ambient）
   private leadFirefly = false       // 主角动物 = 萤火虫（松鼠不出现，始终萤火虫之夜）
+  private wasAmbient = false        // 当前是否处于萤火虫状态
+  private prevAmbient = false       // 切歌瞬间：上一首是否处于萤火虫状态
+  private trackChanged = false      // 本帧是否刚发生切歌（决定是否按连续纯音乐处理）
+  private ambientHold = false       // 本首是否沿用上一首的萤火虫状态（连续纯音乐，不做转场）
   private lastFreq: { length: number; [i: number]: number } = new Uint8Array(0)
 
   // 布局/配色状态机（连续插值，避免跳变）
@@ -401,7 +405,13 @@ class SquirrelController implements PluginController {
       if (this.quality) this.quality = new QualityManager(this.wrap?.dataset.car === '1', ctx.config().carHQ !== false, ctx.motion() === 'static')
       this.applyTheme()
     }
-    if (changed.has('contentKey')) { this.lastContent = ctx.getState().contentKey; this.t = 0; this.lyricIndex = -1; this.lyricKey = '' }
+    if (changed.has('contentKey')) {
+      // 切歌瞬间记录：上一首是否已处于萤火虫状态（供连续纯音乐判断，避免重复转场）。
+      // 只在切歌时更新，兜底轮询不覆盖。
+      this.prevAmbient = this.ambientBlend > 0.5
+      this.trackChanged = true
+      this.lastContent = ctx.getState().contentKey; this.t = 0; this.lyricIndex = -1; this.lyricKey = ''
+    }
     if (changed.has('config') || changed.has('title') || changed.has('artist') || changed.has('contentKey')) this.renderInfo()
     if (changed.has('lyricsReady') || changed.has('contentKey') || changed.has('positionSec') || changed.has('view')) this.renderLyrics()
     // 情绪检测：切歌 / 歌手歌名变化 / 歌词就绪 / 配置变化时重新判定。
@@ -410,20 +420,26 @@ class SquirrelController implements PluginController {
 
   /** 判定歌曲情绪并同步到 wrapper / shader。
    *  主角动物（萤火虫）独立于情绪：萤火虫主角时始终是萤火虫之夜，
-   *  与歌曲类型无关；情绪识别开关/各模式开关可分别关闭。 */
+   *  与歌曲类型无关；情绪识别开关/各模式开关可分别关闭。
+   *  连续纯音乐时保持萤火虫状态、不重复做淡入淡出转场（无跳变）。 */
   private detectMood(): void {
     const s = this.ctx.getState()
     const cfg = this.ctx.config()
     let m = cfg.moodDetect === false ? 'lively' : detectMood(s.title, s.artist, this.ctx.lyrics(), s.lyricsReady)
     if (m === 'ambient' && cfg.ambientMode === false) m = 'lively' // 关闭纯音乐模式
     if (m === 'melancholy' && cfg.melancholyMode === false) m = 'lively' // 关闭忧伤模式
+    // 兼容旧英文枚举值（firefly / squirrel），后续统一用中文值。
+    this.leadFirefly = cfg.leadAnimal === '萤火虫' || cfg.leadAnimal === 'firefly'
+    // 连续纯音乐：刚切歌且上一首已是萤火虫状态 → 本首直接保持，不做转场（无跳变）。
+    if (this.trackChanged) {
+      this.ambientHold = (m === 'ambient' && this.prevAmbient)
+      this.trackChanged = false
+    }
     if (m !== this.mood) {
       this.mood = m
       this.ctx.log('warn', `歌曲情绪：${m}（${s.title}）`)
     }
     if (this.wrap) this.wrap.dataset.mood = m
-    // 兼容旧英文枚举值（firefly / squirrel），后续统一用中文值。
-    this.leadFirefly = cfg.leadAnimal === '萤火虫' || cfg.leadAnimal === 'firefly'
   }
 
   onEvent(event: string): void {
@@ -593,7 +609,7 @@ class SquirrelController implements PluginController {
       void beamMat; // 光锥改由背景 shader 以 2D 方式绘制，避免几何硬边
 
       const loader = new three.GLTFLoader()
-      const modelUrl = this.base + 'assets/squirrel-singer.glb?v=3.1.0'
+      const modelUrl = this.base + 'assets/squirrel-singer.glb?v=3.2.0'
       // CSP 兼容：遮蔽 createImageBitmap → TextureLoader（img-src blob: 允许）。
       const g = globalThis as unknown as { createImageBitmap?: unknown }
       const origCIB = g.createImageBitmap
@@ -835,7 +851,13 @@ class SquirrelController implements PluginController {
     // 萤火虫模式：主角动物=萤火虫时恒为 1（与歌曲类型无关）；
     // 纯音乐（ambient）时也进入。缓慢淡入淡出做转场。
     const ambientTarget = (this.leadFirefly || this.mood === 'ambient') ? 1 : 0
-    this.ambientBlend = easeApproach(this.ambientBlend, ambientTarget, dt, 0.9)
+    if (this.ambientHold && ambientTarget === 1) {
+      // 连续纯音乐：已在萤火虫状态则直接保持，不做淡入淡出（无跳变）。
+      this.ambientBlend = 1
+    } else {
+      this.ambientBlend = easeApproach(this.ambientBlend, ambientTarget, dt, 0.9)
+    }
+    this.wasAmbient = this.ambientBlend > 0.5
     // 场景固定为 forest 森林暖色系（主题已不作为配置项）
     this.paletteT = 0
     if (this.wrap) {
@@ -880,7 +902,10 @@ class SquirrelController implements PluginController {
     //   两者互斥，用 sadBlend 平滑过渡，避免切歌跳变。
     const mouthRaw = this.mouth
     const openW = mouthRaw * (1 - this.sadBlend)          // 正常张嘴
-    const softW = mouthRaw * this.sadBlend * 1.0           // 微张（幅度加大，更明显）
+    // 忧伤微张：mouthSingSoft 形变本身是"微张"（相对 Basis 闭得更小），
+    // 需要更高权重才看得出来。用抬高的映射：低能量也有明显开度，强拍张到接近满。
+    const softBoost = clamp(0.35 + mouthRaw * 1.15, 0, 1) // 0.35 起步 → 峰值接近 1
+    const softW = softBoost * this.sadBlend
     const browW = this.sadBlend * (0.8 + B.energy * 0.2)  // 眉毛下压（更深）
     for (const mt of this.morphs) {
       const inf = mt.mesh.morphTargetInfluences
@@ -904,7 +929,8 @@ class SquirrelController implements PluginController {
     // 镜头：纯音乐/忧伤时稍微拉远，不要怼脸特写，角色退为点缀。
     if (this.camera) {
       const baseZ = this.w / this.h < 0.9 ? 4.2 : 3.3
-      const targetZ = baseZ + this.moodBlend * 1.1
+      // 镜头拉远只针对萤火虫之夜（ambient）；忧伤模式保持与欢快相同的角色大小。
+      const targetZ = baseZ + this.ambientBlend * 1.1
       this.camera.position.z = easeApproach(this.camera.position.z, targetZ, dt, 1.2)
     }
     if (this.bgMat) {

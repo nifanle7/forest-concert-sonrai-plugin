@@ -2,7 +2,7 @@
   "id": "official.forest-concert",
   "name": "森林音乐会",
   "description": "森林主题音乐可视化舞台 · 松鼠歌手与萤火虫之夜",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "author": "Sonrai",
   "license": "MIT",
   "sdk": "^1.0.0",
@@ -22,11 +22,35 @@
   ],
   "media": "music",
   "icon": "sparkle",
-  "entry": "entry.js?v=3.1.0",
+  "entry": "entry.js?v=3.2.0",
   "style": "style.css",
   "configSchema": {
     "type": "object",
     "properties": {
+      "leadAnimal": {
+        "type": "string",
+        "title": "主角动物",
+        "default": "松鼠",
+        "enum": [
+          "松鼠",
+          "萤火虫"
+        ]
+      },
+      "ambientMode": {
+        "type": "boolean",
+        "title": "纯音乐切换萤火虫之夜",
+        "default": true
+      },
+      "moodDetect": {
+        "type": "boolean",
+        "title": "启用歌曲情绪识别",
+        "default": true
+      },
+      "melancholyMode": {
+        "type": "boolean",
+        "title": "忧伤歌曲收敛表情",
+        "default": true
+      },
       "sensitivity": {
         "type": "number",
         "title": "音量灵敏度",
@@ -34,11 +58,6 @@
         "minimum": 0.2,
         "maximum": 3,
         "step": 0.1
-      },
-      "showInfo": {
-        "type": "boolean",
-        "title": "显示歌名与歌手",
-        "default": true
       },
       "spectrum": {
         "type": "boolean",
@@ -58,41 +77,22 @@
         "title": "车机高画质",
         "default": true
       },
-      "leadAnimal": {
-        "type": "string",
-        "title": "主角动物",
-        "default": "松鼠",
-        "enum": [
-          "松鼠",
-          "萤火虫"
-        ]
-      },
-      "moodDetect": {
+      "showInfo": {
         "type": "boolean",
-        "title": "启用歌曲情绪识别",
-        "default": true
-      },
-      "melancholyMode": {
-        "type": "boolean",
-        "title": "忧伤歌曲收敛表情",
-        "default": true
-      },
-      "ambientMode": {
-        "type": "boolean",
-        "title": "纯音乐切换萤火虫之夜",
+        "title": "显示歌名与歌手",
         "default": true
       }
     }
   },
   "defaults": {
+    "leadAnimal": "松鼠",
+    "ambientMode": true,
+    "moodDetect": true,
+    "melancholyMode": true,
     "sensitivity": 1,
-    "showInfo": true,
     "spectrum": true,
     "particles": 1,
     "carHQ": true,
-    "leadAnimal": "松鼠",
-    "moodDetect": true,
-    "melancholyMode": true,
-    "ambientMode": true
+    "showInfo": true
   }
 }
