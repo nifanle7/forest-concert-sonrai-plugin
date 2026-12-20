@@ -2,7 +2,7 @@
   "id": "official.forest-concert",
   "name": "森林音乐会",
   "description": "森林主题音乐可视化舞台 · 松鼠歌手与萤火虫之夜",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "author": "Sonrai",
   "license": "MIT",
   "sdk": "^1.0.0",
@@ -22,7 +22,7 @@
   ],
   "media": "music",
   "icon": "sparkle",
-  "entry": "entry.js?v=3.0.0",
+  "entry": "entry.js?v=3.1.0",
   "style": "style.css",
   "configSchema": {
     "type": "object",
