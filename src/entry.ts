@@ -270,7 +270,7 @@ export const create: PluginFactory = (ctx) => new SquirrelController(ctx)
 
 let threePromise: Promise<ThreeLike> | null = null
 function loadThree(base: string): Promise<ThreeLike> {
-  if (!threePromise) threePromise = import(/* @vite-ignore */ base + 'assets/three.bundle.js?v=3.0.0') as unknown as Promise<ThreeLike>
+  if (!threePromise) threePromise = import(/* @vite-ignore */ base + 'assets/three.bundle.js?v=3.0.1') as unknown as Promise<ThreeLike>
   return threePromise
 }
 
@@ -593,7 +593,7 @@ class SquirrelController implements PluginController {
       void beamMat; // 光锥改由背景 shader 以 2D 方式绘制，避免几何硬边
 
       const loader = new three.GLTFLoader()
-      const modelUrl = this.base + 'assets/squirrel-singer.glb?v=3.0.0'
+      const modelUrl = this.base + 'assets/squirrel-singer.glb?v=3.0.1'
       // CSP 兼容：遮蔽 createImageBitmap → TextureLoader（img-src blob: 允许）。
       const g = globalThis as unknown as { createImageBitmap?: unknown }
       const origCIB = g.createImageBitmap

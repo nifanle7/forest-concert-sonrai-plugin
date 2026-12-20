@@ -1,6 +1,6 @@
 # 松鼠歌手 · 唱歌画面质感提升需求方案
 
-版本：v3.0（方案稿，含车机策略、布局/配色过渡、多视角与形态键推荐）　适用插件：`official.squirrel-singer`　日期：2026-12-20
+版本：v3.0（方案稿，含车机策略、布局/配色过渡、多视角与形态键推荐）　适用插件：`official.forest-concert`　日期：2026-12-20
 
 ---
 
@@ -174,9 +174,9 @@ LayoutState {
 - 消除"高亮行变宽导致抖动"：歌词当前行只改 `color/text-shadow`、不改 `font-size/font-weight`（圣诞树插件已验证的经验）。
 
 **(B) 配色过渡——CSS 变量 + color-mix + transition**：
-- 复用圣诞树插件的"场景色板局部重映射"技巧：在 `.fls-style-official\.squirrel-singer` 作用域内把 `--accent`/`--accent-2` 重映射到松鼠主题色，让宿主按钮/歌词自动同色：
+- 复用圣诞树插件的"场景色板局部重映射"技巧：在 `.fls-style-official\.forest-concert` 作用域内把 `--accent`/`--accent-2` 重映射到松鼠主题色，让宿主按钮/歌词自动同色：
   ```css
-  .fls-style-official\.squirrel-singer { --accent: var(--sq-gold); --accent-2: var(--sq-amber); }
+  .fls-style-official\.forest-concert { --accent: var(--sq-gold); --accent-2: var(--sq-amber); }
   ```
 - 定义主题 token：`--sq-gold`、`--sq-amber`、`--sq-night`、`--sq-bg-soft` 等，背景/歌词卡片/按钮统一用 `color-mix(in srgb, var(--sq-gold) X%, var(--bg-1))`。
 - 所有涉及颜色的属性加 `transition: color/background/border-color/box-shadow .3s var(--ease)`，让状态切换时颜色渐变。

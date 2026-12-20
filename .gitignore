@@ -3,4 +3,4 @@ dist/
 *.zip
 .DS_Store
 # 原始未压缩 GLB（22MB，仅本地存档；发布用 assets/ 下优化版）
-squirrel-singer.glb
+/squirrel-singer.glb
