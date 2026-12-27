@@ -36,6 +36,21 @@ if (Array.isArray(m.capabilities)) {
   for (const c of m.capabilities) req(ALLOWED_CAPS.has(c), `声明了未授权能力 ${JSON.stringify(c)}`)
 } else errs.push('capabilities 必须是数组')
 req(ALLOWED_MEDIA.has(m.media || 'both'), `media 非法：${JSON.stringify(m.media)}`)
+// 闲置顶栏/播放栏收起声明（可选）
+if (m.idleChrome !== undefined) {
+  const ic = m.idleChrome
+  req(ic && typeof ic === 'object' && !Array.isArray(ic), 'idleChrome 必须是对象')
+  if (ic && typeof ic === 'object') {
+    if (ic.header !== undefined) req(ic.header === 'keep' || ic.header === 'collapse',
+      `idleChrome.header 非法：${JSON.stringify(ic.header)}（仅支持 keep / collapse）`)
+    if (ic.bottom !== undefined) {
+      const ok = ic.bottom === 'keep' ||
+        (Number.isInteger(ic.bottom) && ic.bottom >= 0 && ic.bottom <= 300)
+      req(ok, `idleChrome.bottom 非法：${JSON.stringify(ic.bottom)}（仅支持 keep 或 0..300 整数）`)
+    }
+  }
+}
+
 req(typeof (m.icon || '') === 'string' && m.icon !== '', 'icon 必填（内置图标名，如 sparkle/disc）')
 // 包内资源检查（相对 manifest 所在目录）
 const dir = path.dirname(path.resolve(file))

@@ -98,14 +98,14 @@
 .srp-lyrics-lines { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none;
   mask-image: linear-gradient(transparent, #000 10%, #000 88%, transparent); }
 .srp-lyrics-lines::-webkit-scrollbar { display: none; }
-.srp-lyric-line { margin: 13px 8px; font-size: clamp(14px, 1.4vw, 18px); line-height: 1.5;
-  color: var(--text-3); transform-origin: left center;
-  transition: color .3s ease, transform .35s cubic-bezier(.22,.61,.36,1), opacity .3s ease; }
+.srp-lyric-line { margin: 13px 8px; font-size: clamp(16px, 1.8vw, 22px); line-height: 1.5;
+  color: var(--text-3);
+  transition: color .3s ease, font-size .3s cubic-bezier(.22,.61,.36,1), opacity .3s ease; }
 /* 唱过的歌词：不再高亮，统一弱化 */
 .srp-lyric-line.past { color: var(--text-3); opacity: .38; }
-/* 当前行：高亮 + 放大（用 transform 不影响布局宽度，避免抖动） */
-.srp-lyric-line.cur { color: var(--text-1); font-weight: 700;
-  transform: scale(1.16); opacity: 1;
+/* 当前行：高亮 + 放大，字号对齐主库黑胶样式（clamp(21px, 2.8vw, 30px)） */
+.srp-lyric-line.cur { color: var(--text-1); font-weight: 800;
+  font-size: clamp(21px, 2.8vw, 30px); opacity: 1;
   text-shadow: 0 0 20px color-mix(in srgb, var(--sq-gold) 50%, transparent); }
 .srp-ly-char { transition: color .18s ease, text-shadow .18s ease; }
 .srp-ly-char.lit { color: var(--sq-gold); text-shadow: 0 0 14px color-mix(in srgb, var(--sq-gold) 70%, transparent); }
@@ -130,8 +130,8 @@
   .srp-squirrel[data-view='lyrics'] { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
   /* 移动端：歌词区压到 22vh，只显示当前行附近，给舞台留更多空间 */
   .srp-squirrel[data-view='lyrics'] .srp-lyrics-panel { max-height: 22vh; margin: 0 0 6px; padding: 10px 8px 8px 14px; }
-  .srp-lyric-line { margin: 9px 8px; }
-  .srp-lyric-line.cur { transform: scale(1.12); }
+  .srp-lyric-line { margin: 9px 8px; font-size: 17px; }
+  .srp-lyric-line.cur { font-size: 23px; }
   .srp-main { transform: translateX(0); }
 }
 @media (max-width: 640px) {

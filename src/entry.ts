@@ -12,7 +12,7 @@ export const manifest: PluginManifest = {
   id: 'official.forest-concert',
   name: '森林音乐会',
   description: '3D 小松鼠的森林星光演唱会 · 音乐可视化舞台',
-  version: '3.2.0',
+  version: '3.3.0',
   author: 'Sonrai',
   license: 'MIT',
   sdk: '^1.0.0',
@@ -270,7 +270,7 @@ export const create: PluginFactory = (ctx) => new SquirrelController(ctx)
 
 let threePromise: Promise<ThreeLike> | null = null
 function loadThree(base: string): Promise<ThreeLike> {
-  if (!threePromise) threePromise = import(/* @vite-ignore */ base + 'assets/three.bundle.js?v=3.2.0') as unknown as Promise<ThreeLike>
+  if (!threePromise) threePromise = import(/* @vite-ignore */ base + 'assets/three.bundle.js?v=3.3.0') as unknown as Promise<ThreeLike>
   return threePromise
 }
 
@@ -609,7 +609,7 @@ class SquirrelController implements PluginController {
       void beamMat; // 光锥改由背景 shader 以 2D 方式绘制，避免几何硬边
 
       const loader = new three.GLTFLoader()
-      const modelUrl = this.base + 'assets/squirrel-singer.glb?v=3.2.0'
+      const modelUrl = this.base + 'assets/squirrel-singer.glb?v=3.3.0'
       // CSP 兼容：遮蔽 createImageBitmap → TextureLoader（img-src blob: 允许）。
       const g = globalThis as unknown as { createImageBitmap?: unknown }
       const origCIB = g.createImageBitmap
@@ -754,7 +754,8 @@ class SquirrelController implements PluginController {
   }
 
   private findMorphs(model: Object3DLike): { mesh: Object3DLike; index: number; name: string; kind: 'mouth' | 'mouthSoft' | 'brow' | 'blink' | 'ear' }[] {
-    const MOUTH = /mouth_open|mouthopen|^open$|张嘴|开口/i
+    // 兼容 mouth_open / mouthopen / mouh_open（Blender 导出时可能少字母）
+    const MOUTH = /mouth_open|mouthopen|mouh_open|mouhopen|^open$|张嘴|开口/i
     const MOUTH_SOFT = /mouthsingsoft|mouthsoft|微张|轻唱|singsoft/i
     const BROW = /brow|眉/i
     const BLINK = /blink|眨眼|眯眼|eye.?close|wink/i
@@ -883,18 +884,17 @@ class SquirrelController implements PluginController {
       const amp = (singing ? 1 : 0.15) * moodScale
       // 身体晃动幅度减半（脚固定在 y=0，垂直压缩与倾斜都收敛）；amp 本身不变，尾巴幅度不受影响。
       const squash = 1 + B.beat * 0.006 * amp
-      const fit = Math.min(this.w / 520, this.h / 560, 1.35)
+      // 固定基准尺寸：不随容器高度（播放栏显隐 / 有无歌词）变化，保证松鼠大小恒定；
+      // 仅在极窄屏时按比例缩小，避免左右裁切。
+      const fit = Math.min(1.032, this.w / 520, 1.35)
       root.scale.set(fit, fit * squash, fit)
-      root.rotation.z = Math.sin(beat) * (0.003 + B.mid * 0.005) * amp
+      // 不旋转整体/头部：模型由多块切片组成，转动会让非身体切片转到脸上露底。
+      root.rotation.z = 0
       root.position.y = 0 // 脚始终踩在舞台上
       // 接触阴影随能量轻微呼吸（脚越用力，阴影略深），强化支撑感。
       if (this.contactShadow?.material) this.contactShadow.material.opacity = 0.38 + B.bass * 0.12
-      // 头部点头/运镜幅度减半（表情改用形态键表达，身体更稳）。
-      const yawLimit = this.lyricsWeight > 0.5 ? 0.03 : 0.10
-      m.rotation.y = clamp(Math.sin(beat * 0.5) * (0.03 + B.mid * 0.04) * amp, -yawLimit, yawLimit)
-      m.rotation.x = clamp(Math.sin(beat * 1.6) * (0.015 + B.beat * 0.04 + this.mouth * 0.02) * amp, -0.05, 0.05)
-      m.rotation.z = Math.sin(beat) * 0.006 * amp
-      // 尾巴摇摆（独立网格）：系数保持原样，幅度不变。
+      m.rotation.x = 0; m.rotation.y = 0; m.rotation.z = 0
+      // 尾巴（独立网格）：保持原幅度，随 bass 轻微摇摆。
       if (this.tailMesh) this.tailMesh.rotation.z = Math.sin(this.t * 2.2) * (0.05 + B.bass * 0.12) * amp
     }
     // 形态键每帧覆盖。嘴部按歌曲情绪分流：
