@@ -5,3 +5,4 @@ dist/
 # 原始未压缩仅本地存档；发布用 assets/ 下生成优化版
 /*.glb
 /*.blend
+/*.blend1
