@@ -12,6 +12,14 @@
   /* 局部重映射：让宿主按钮/歌词/图标与松鼠主题同色 */
   --accent: var(--sq-gold);
   --accent-2: var(--sq-amber);
+  /* 中性 token 夜色化：插件内所有 var(--bg-0/--bg-1/--text-1) 引用读夜色板，
+     浅色主题（如 applemusic 的 #fbfbfd）下不再透出奶白底、GLSL 边缘羽化也落进夜色。 */
+  --bg-0: var(--sq-night);
+  --bg-1: var(--sq-soft);
+  --text-1: #fff2e2;
+  /* 次级文字（歌词已唱行/占位/时长）在夜色下也要可读：跟随暖白阶梯 */
+  --text-2: #d9c4ad;
+  --text-3: #a8988a;
   /* 全屏统一暖色氛围底：让舞台、歌词区、底部栏共享同一色调，消除三区割裂。
      光晕中心偏左（松鼠所在位置），与 canvas 舞台光晕方向一致。 */
   background:
@@ -44,12 +52,15 @@
 .fls-style-official\.forest-concert .fls-rate { color: var(--text-1); transition: color .3s ease, background .3s ease, border-color .3s ease; }
 .fls-style-official\.forest-concert .fbtn:hover,
 .fls-style-official\.forest-concert .pbtn:hover { background: color-mix(in srgb, var(--sq-gold) 16%, var(--bg-1)); }
-.fls-style-official\.forest-concert .fbtn.main { color: var(--bg-0); }
+.fls-style-official\.forest-concert .fbtn.main { color: var(--bg-0); background: var(--sq-gold); }
 .fls-style-official\.forest-concert .pbtn.is-active,
 .fls-style-official\.forest-concert .pbtn.on { color: var(--sq-gold); background: color-mix(in srgb, var(--sq-gold) 18%, var(--bg-1)); }
-.fls-style-official\.forest-concert .fls-tab.is-active { color: var(--on-accent, #fff); }
+.fls-style-official\.forest-concert .fls-tab.is-active { background: color-mix(in srgb, var(--sq-gold) 22%, var(--bg-1)); color: var(--sq-night); border-color: transparent; }
 .fls-style-official\.forest-concert .volume-wrap input[type=range] { accent-color: var(--sq-gold); }
 .fls-style-official\.forest-concert .fls-seek .rail > i { background: var(--sq-gold); }
+.fls-style-official\.forest-concert .seek .rail { background: rgba(255, 191, 106, 0.22); }
+.fls-style-official\.forest-concert .seek .fill,
+.fls-style-official\.forest-concert .seek .knob { background: var(--sq-gold); }
 
 .srp-squirrel { width: 100%; height: 100%; display: grid;
   grid-template-columns: minmax(0, 1fr); align-items: stretch; justify-items: center;

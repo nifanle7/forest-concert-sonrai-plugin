@@ -12,7 +12,7 @@ export const manifest: PluginManifest = {
   id: 'official.forest-concert',
   name: '森林音乐会',
   description: '3D 小松鼠的森林星光演唱会 · 音乐可视化舞台',
-  version: '3.3.0',
+  version: '3.4.0',
   author: 'Sonrai',
   license: 'MIT',
   sdk: '^1.0.0',
@@ -270,7 +270,7 @@ export const create: PluginFactory = (ctx) => new SquirrelController(ctx)
 
 let threePromise: Promise<ThreeLike> | null = null
 function loadThree(base: string): Promise<ThreeLike> {
-  if (!threePromise) threePromise = import(/* @vite-ignore */ base + 'assets/three.bundle.js?v=3.3.0') as unknown as Promise<ThreeLike>
+  if (!threePromise) threePromise = import(/* @vite-ignore */ base + 'assets/three.bundle.js?v=3.4.0') as unknown as Promise<ThreeLike>
   return threePromise
 }
 
@@ -609,7 +609,7 @@ class SquirrelController implements PluginController {
       void beamMat; // 光锥改由背景 shader 以 2D 方式绘制，避免几何硬边
 
       const loader = new three.GLTFLoader()
-      const modelUrl = this.base + 'assets/squirrel-singer.glb?v=3.3.0'
+      const modelUrl = this.base + 'assets/squirrel-singer.glb?v=3.4.0'
       // CSP 兼容：遮蔽 createImageBitmap → TextureLoader（img-src blob: 允许）。
       const g = globalThis as unknown as { createImageBitmap?: unknown }
       const origCIB = g.createImageBitmap
@@ -888,12 +888,17 @@ class SquirrelController implements PluginController {
       // 仅在极窄屏时按比例缩小，避免左右裁切。
       const fit = Math.min(1.032, this.w / 520, 1.35)
       root.scale.set(fit, fit * squash, fit)
-      // 不旋转整体/头部：模型由多块切片组成，转动会让非身体切片转到脸上露底。
+      // 整体不倾斜（脚固定在 y=0）；头部只做极小幅度转动，避免切片错位露底。
       root.rotation.z = 0
       root.position.y = 0 // 脚始终踩在舞台上
       // 接触阴影随能量轻微呼吸（脚越用力，阴影略深），强化支撑感。
       if (this.contactShadow?.material) this.contactShadow.material.opacity = 0.38 + B.bass * 0.12
-      m.rotation.x = 0; m.rotation.y = 0; m.rotation.z = 0
+      // 轻微头转动（点头 + 小幅偏航），幅度限制在极小范围（约 1.5°~2°），防止多切片模型露底。
+      const headYaw = Math.sin(beat * 0.5) * (0.018 + B.mid * 0.012) * amp
+      const headPitch = Math.sin(beat * 1.5) * (0.010 + B.beat * 0.012 + this.mouth * 0.006) * amp
+      m.rotation.y = clamp(headYaw, -0.03, 0.03)
+      m.rotation.x = clamp(headPitch, -0.02, 0.02)
+      m.rotation.z = 0
       // 尾巴（独立网格）：保持原幅度，随 bass 轻微摇摆。
       if (this.tailMesh) this.tailMesh.rotation.z = Math.sin(this.t * 2.2) * (0.05 + B.bass * 0.12) * amp
     }
